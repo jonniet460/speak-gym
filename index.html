@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speak Gym</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#0b1020;--bg2:#121a33;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--txt:#eef2ff;--mut:#97a3c7;--a1:#7c5cff;--a2:#22d3ee;--good:#4ade80;--bad:#fb7185;--warn:#fbbf24;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a1f6b55,transparent),radial-gradient(900px 500px at -10% 10%,#0e4a5c55,transparent),var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;min-height:100%}
+body{padding-bottom:84px}
+#app{max-width:760px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0 0 8px;line-height:1.15}
+h1{font-size:28px;letter-spacing:-.5px}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:6px 0}
+.mut{color:var(--mut)} .sm{font-size:13px} .xs{font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;backdrop-filter:blur(8px)}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.sp{flex:1}
+.btn{appearance:none;border:0;border-radius:14px;padding:13px 18px;font:600 16px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,var(--a1),#5b8cff);cursor:pointer;box-shadow:0 6px 20px #7c5cff44;transition:transform .08s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.big{padding:18px 22px;font-size:18px;width:100%}
+.btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--line)}
+.btn.good{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 6px 20px #22c55e33}
+.btn.bad{background:linear-gradient(135deg,#be123c,#fb7185)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.45}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.4px}
+.logo b{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill:empty{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:650;font-size:14px}
+.xpbar{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}
+.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:10px;transition:width .6s}
+.hero{background:linear-gradient(135deg,#3b2a9e,#0f6a8a);border:0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#ffffff14}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+.game{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;position:relative;transition:transform .1s,border-color .2s;min-height:118px}
+.game:hover{border-color:#ffffff33}.game:active{transform:scale(.97)}
+.game .ic{font-size:26px}.game .nm{font-weight:700;margin-top:6px}.game .ds{font-size:12px;color:var(--mut);margin-top:2px}
+.game .lv{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.25)}
+.game.focus{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:#fbbf2422;color:var(--warn)}
+.skillrow{display:flex;align-items:center;gap:10px;margin:7px 0}
+.skillrow .bar{flex:1;height:9px;background:rgba(255,255,255,.07);border-radius:9px;overflow:hidden}
+.skillrow .bar i{display:block;height:100%;border-radius:9px}
+.skillrow .n{width:34px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.skillrow .l{width:120px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(11,16,32,.88);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;max-width:150px;background:none;border:0;color:var(--mut);font:600 12px system-ui;padding:6px;border-radius:12px;cursor:pointer}
+nav button span{display:block;font-size:21px}
+nav button.on{color:#fff;background:rgba(255,255,255,.07)}
+.stage{min-height:60vh}
+.prompt{font-size:22px;font-weight:700;line-height:1.3;margin:8px 0 14px}
+.prompt.huge{font-size:30px;letter-spacing:-.3px}
+.recbox{display:flex;flex-direction:column;align-items:center;gap:14px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.ring .t small{font-size:12px;font-weight:600;color:var(--mut)}
+.mic{width:16px;height:16px;border-radius:50%;background:var(--bad);display:inline-block;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fb718588}100%{box-shadow:0 0 0 14px #fb718500}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.chip.flash{animation:flash .6s}
+@keyframes flash{0%{background:#fb7185;transform:scale(1.15)}100%{background:rgba(255,255,255,.07)}}
+.live{width:100%;min-height:70px;max-height:170px;overflow:auto;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:16px}
+.live .int{color:var(--mut)}
+.tx .filler{color:var(--bad);text-decoration:line-through;font-weight:700}
+.tx .hedge{color:var(--warn);border-bottom:2px dotted var(--warn)}
+.tx .weak{color:#7dd3fc;border-bottom:2px dotted #7dd3fc}
+.tx .rep{color:#c4b5fd;text-decoration:underline wavy}
+.tx .starter{color:var(--bad);font-weight:700}
+.legend span{margin-right:10px}
+.target{font-size:26px;font-weight:750;line-height:1.35;text-align:center}
+.target .w{transition:color .2s;color:#ffffffcc}
+.target .w.hit{color:var(--good)}
+.target .w.miss{color:var(--bad)}
+.target .pm{color:var(--a2);font-weight:900;margin:0 4px}
+canvas.pitch{width:100%;height:90px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+textarea{width:100%;min-height:110px;border-radius:14px;background:rgba(0,0,0,.25);color:var(--txt);border:1px solid var(--line);padding:12px;font:16px system-ui}
+.checklist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ck{padding:8px 12px;border-radius:12px;border:1px dashed #ffffff44;font-weight:700;font-size:14px;color:var(--mut);transition:all .25s}
+.ck.on{border-style:solid;border-color:var(--good);color:#06240f;background:var(--good);transform:scale(1.05)}
+.banner{padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#b45309,#f59e0b);font-weight:800;text-align:center;animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.score{font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(180deg,#fff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{font-size:30px;letter-spacing:4px}
+.note{display:flex;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin:8px 0}
+.note .d{width:6px;border-radius:6px;flex:none}
+.note.bad .d{background:var(--bad)} .note.warn .d{background:var(--warn)} .note.good .d{background:var(--good)}
+.note b{display:block}
+.item{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18);margin:6px 0;display:flex;gap:10px;align-items:flex-start}
+.item .s{font-weight:800;min-width:40px;text-align:right}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:20;padding:12px 18px;border-radius:14px;background:#111a35;border:1px solid #ffffff22;box-shadow:0 10px 40px #0008;font-weight:700;animation:pop .3s}
+.cd{font-size:90px;font-weight:900;text-align:center;margin:30px 0;animation:pop .4s}
+.emo{display:flex;gap:6px;justify-content:space-between}
+.emo button{flex:1;font-size:26px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer}
+.badge{display:inline-flex;flex-direction:column;align-items:center;width:84px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:4px;text-align:center;font-size:11px;font-weight:650}
+.badge .e{font-size:28px}.badge.off{opacity:.3;filter:grayscale(1)}
+.breath{width:150px;height:150px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#22d3ee,#7c5cff);transition:transform 4s ease-in-out}
+a{color:var(--a2)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border:0}
+.tg{width:50px;height:30px;border-radius:30px;background:#ffffff22;position:relative;cursor:pointer;border:0;flex:none}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:var(--good)}.tg.on:after{left:23px}
+select{background:#1b2445;color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.sci li{margin:8px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav">
+  <button data-go="home"><span>🏠</span>Home</button>
+  <button data-go="progress"><span>📈</span>Progress</button>
+  <button data-go="science"><span>🧠</span>Method</button>
+  <button data-go="settings"><span>⚙️</span>Settings</button>
+</nav>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const E = window.SG;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const KEY = 'speakgym.v1';
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pickN = (a, n) => { const c = a.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, n); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+
+// ---------------- State ----------------
+const GAME_IDS = ['crisp', 'zeroum', 'pointfirst', 'cutit', 'sharp', 'command', 'pace', 'hotseat'];
+function defaultState() {
+  const games = {}; GAME_IDS.forEach(id => games[id] = { lvl: 1, low: 0, plays: 0, best: 0 });
+  return { v: 1, xp: 0, onboarded: false, skills: { articulation: null, fluency: null, structure: null, precision: null, delivery: null, automaticity: null },
+    games, history: [], streak: { count: 0, last: null, best: 0, freezes: 0 }, workoutDay: null, mission: null, missionsDone: 0, cards: {},
+    badges: [], reallife: [], powerWord: 'crucial', stats: { words: 0, secs: 0, workouts: 0 },
+    settings: { buzz: true, hes: true, tts: true, type: !SR, lang: 'en-GB', voice: true } };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) { const d = defaultState(); for (const k in d) if (s[k] === undefined) s[k] = d[k]; for (const id of GAME_IDS) if (!s.games[id]) s.games[id] = d.games[id]; s.settings = Object.assign(d.settings, s.settings); return s; } } catch (e) {}
+  return defaultState();
+}
+let S = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+// ---------------- Sound + TTS ----------------
+let actx;
+function tone(f = 660, d = 0.12, type = 'sine', vol = 0.08, when = 0) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime + when; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  start: () => { tone(520, .09); tone(780, .12, 'sine', .08, .1); },
+  stop: () => { tone(700, .08); tone(440, .12, 'sine', .07, .09); },
+  buzz: () => tone(140, .16, 'square', .05),
+  good: () => { tone(660, .1); tone(880, .1, 'sine', .08, .09); tone(1320, .16, 'sine', .07, .18); },
+  level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .08, i * .1)),
+  tick: () => tone(1000, .04, 'sine', .04)
+};
+function say(text, rate = 1) {
+  return new Promise(res => {
+    if (!S.settings.tts || !window.speechSynthesis) return res();
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = S.settings.lang;
+      const v = speechSynthesis.getVoices().find(v => v.lang === S.settings.lang && /natural|google|online/i.test(v.name)) || speechSynthesis.getVoices().find(v => v.lang === S.settings.lang);
+      if (v) u.voice = v;
+      let done = false; const fin = () => { if (!done) { done = true; res(); } };
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 2500 + text.length * 90);
+      speechSynthesis.speak(u);
+    } catch (e) { res(); }
+  });
+}
+function toast(msg, ms = 2200) { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+
+// ---------------- Audio hub (shared mic stream) ----------------
+const Hub = {
+  stream: null, ctx: null, an: null, buf: null, ok: false, err: null,
+  async ensure() {
+    if (this.ok) { if (this.ctx.state === 'suspended') await this.ctx.resume(); return true; }
+    if (!S.settings.voice || !navigator.mediaDevices) return false;
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = this.ctx.createMediaStreamSource(this.stream);
+      this.an = this.ctx.createAnalyser(); this.an.fftSize = 2048; src.connect(this.an);
+      this.buf = new Float32Array(2048); this.ok = true; this.floor = -50;
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      return true;
+    } catch (e) { this.err = e; return false; }
+  },
+  release() { try { this.stream && this.stream.getTracks().forEach(t => t.stop()); this.ctx && this.ctx.close(); } catch (e) {} this.ok = false; this.stream = this.ctx = this.an = null; }
+};
+// autocorrelation pitch on a 2x-decimated buffer
+function pitchOf(buf, sr) {
+  const n = buf.length >> 1, x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = (buf[2 * i] + buf[2 * i + 1]) / 2;
+  const fs = sr / 2, minL = Math.floor(fs / 400), maxL = Math.floor(fs / 70);
+  let e0 = 0; for (let i = 0; i < n; i++) e0 += x[i] * x[i]; e0 /= n; if (e0 < 1e-7) return 0;
+  const c = new Float32Array(maxL + 2); let best = 0;
+  for (let L = minL; L <= maxL + 1; L++) { let s = 0; for (let i = 0; i < n - L; i++) s += x[i] * x[i + L]; c[L] = s / (n - L); if (c[L] > best) best = c[L]; }
+  if (best / e0 < 0.45) return 0;
+  for (let L = minL + 1; L <= maxL; L++) if (c[L] >= 0.88 * best && c[L] >= c[L - 1] && c[L] >= c[L + 1]) {
+    const a = c[L - 1], b = c[L], d = c[L + 1], den = a - 2 * b + d; const sh = den ? 0.5 * (a - d) / den : 0; return fs / (L + sh);
+  }
+  return 0;
+}
+
+// ---------------- Recorder ----------------
+class Recorder {
+  constructor(o = {}) { this.o = o; this.finals = []; this.interim = ''; this.conf = []; this.frames = []; this.hes = []; this.active = false; this.lastResultAt = 0; this.frameN = 0; }
+  get text() { return (this.finals.join(' ') + ' ' + this.interim).replace(/\s+/g, ' ').trim(); }
+  get elapsed() { return (performance.now() - this.t0) / 1000; }
+  async start() {
+    this.typeMode = S.settings.type || !SR;
+    this.audio = await Hub.ensure();
+    this.t0 = performance.now(); this.active = true;
+    if (!this.typeMode) this.startRec();
+    if (this.audio) this.loop();
+  }
+  startRec() {
+    const r = new SR(); r.lang = S.settings.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { const t = res[0].transcript.trim(); if (t) this.finals.push(t); if (res[0].confidence > 0) this.conf.push(res[0].confidence); }
+        else interim += res[0].transcript;
+      }
+      this.interim = interim; this.lastResultAt = performance.now(); this.emit();
+    };
+    r.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.recErr = e.error; this.o.onError && this.o.onError(e.error); }
+      if (e.error === 'audio-capture' && Hub.ok) { Hub.release(); this.audio = false; }
+    };
+    r.onend = () => {
+      if (this.interim) { this.finals.push(this.interim.trim()); this.interim = ''; }
+      if (this.active && !this.recErr) { try { r.start(); } catch (e) {} } else if (this._endRes) this._endRes();
+    };
+    this.rec = r; try { r.start(); } catch (e) {}
+  }
+  loop() {
+    if (!this.active || !Hub.ok) return;
+    const an = Hub.an, buf = Hub.buf; an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const db = 10 * Math.log10(s / buf.length + 1e-12);
+    Hub.floor = Math.min(Hub.floor + 0.015, db);
+    const v = db > Hub.floor + 11 && db > -58;
+    let hz = 0; if (v && (this.frameN++ & 1) === 0) hz = pitchOf(buf, Hub.ctx.sampleRate);
+    const t = this.elapsed;
+    this.frames.push({ t, db, hz, v }); this.db = db; this.hz = hz;
+    if (S.settings.hes) this.detectHes(t);
+    this.o.onFrame && this.o.onFrame(this);
+    this.raf = requestAnimationFrame(() => this.loop());
+  }
+  // sustained, flat-pitch voicing (>=0.5s, <0.6 semitone spread) = "uhhh / ummm"
+  detectHes(t) {
+    if (t - (this.lastHes || -9) < 0.9) return;
+    const W = 0.5, fr = []; for (let i = this.frames.length - 1; i >= 0 && this.frames[i].t >= t - W; i--) fr.push(this.frames[i]);
+    if (fr.length < 12 || fr[fr.length - 1].t > t - W + 0.08) return;
+    if (fr.some(f => !f.v)) return;
+    const hz = fr.filter(f => f.hz > 0).map(f => f.hz); if (hz.length < fr.length * 0.35) return;
+    const m = hz.reduce((a, b) => a + b, 0) / hz.length; const st = hz.map(h => 12 * Math.log2(h / m));
+    const sd = Math.sqrt(st.reduce((a, b) => a + b * b, 0) / st.length);
+    const dbs = fr.map(f => f.db), dbr = Math.max(...dbs) - Math.min(...dbs);
+    if (sd < 0.6 && dbr < 9) { this.hes.push(t); this.lastHes = t; this.o.onHes && this.o.onHes(); }
+  }
+  emit() { this.o.onText && this.o.onText(this); }
+  async stop() {
+    if (!this.active) return this.result();
+    this.active = false; cancelAnimationFrame(this.raf);
+    this.dur = this.elapsed;
+    if (this.rec) { await new Promise(res => { this._endRes = res; try { this.rec.stop(); } catch (e) { res(); } setTimeout(res, 1600); }); }
+    if (this.interim) { this.finals.push(this.interim.trim()); this.interim = ''; }
+    return this.result();
+  }
+  abort() { this.active = false; cancelAnimationFrame(this.raf); try { this.rec && this.rec.abort(); } catch (e) {} }
+  result() {
+    const text = this.typed != null ? this.typed : this.finals.join(' ').replace(/\s+/g, ' ').trim();
+    const conf = this.conf.length ? this.conf.reduce((a, b) => a + b, 0) / this.conf.length : 0;
+    return { text, dur: this.dur || this.elapsed, frames: this.frames, hes: this.hes, conf, a: E.analyze(text, this.dur || this.elapsed, this.audio ? this.frames : null, this.hes, conf) };
+  }
+}
+
+// ---------------- Run control ----------------
+let RUN = null; // current game run; RUN.aborted -> stop everything
+class Abort extends Error {}
+const chk = () => { if (!RUN || RUN.aborted) throw new Abort(); };
+function exitRun() { if (RUN) { RUN.aborted = true; RUN.rec && RUN.rec.abort(); RUN.wake && RUN.wake(); } try { speechSynthesis.cancel(); } catch (e) {} Hub.release(); }
+
+function shell(title, sub) {
+  app.innerHTML = `<div class="top"><button class="btn ghost sm" id="x">✕</button><div class="sp"><div style="font-weight:800">${title}</div><div class="xs mut">${sub || ''}</div></div><div class="pill" id="stepinfo"></div></div><div class="stage" id="stage"></div>`;
+  $('#x').onclick = () => { exitRun(); go('home'); };
+  $('#nav').classList.add('hidden');
+  return $('#stage');
+}
+// wait for a button click inside stage, or a timeout
+function waitBtn(ids, timeoutMs) {
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    ids.forEach(id => { const b = document.getElementById(id); if (b) b.onclick = () => fin(id); });
+    if (timeoutMs) setTimeout(() => fin('timeout'), timeoutMs);
+    if (RUN) RUN.wake = () => fin('abort');
+  }).then(v => { chk(); return v; });
+}
+async function countdown(stage, secs, html) {
+  for (let i = secs; i > 0; i--) {
+    chk(); stage.innerHTML = `${html || ''}<div class="cd">${i}</div><div style="text-align:center"><button class="btn ghost sm" id="skipcd">Start now</button></div>`;
+    sfx.tick();
+    if ((await waitBtn(['skipcd'], 1000)) === 'skipcd') break;
+  }
+  chk();
+}
+
+/* recordPhase: shows the live recording UI and resolves with {text, dur, a, ...}
+   opts: html, maxSec, hud:[...], buzz, pitch, liveAlign(text), checklist(fn), autoStop(rec), stopOnPause(sec), curveball{at,text}, doneLabel */
+async function recordPhase(stage, o) {
+  chk();
+  const hud = o.hud || [];
+  stage.innerHTML = `
+    ${o.html ? `<div class="prompt ${o.huge ? 'huge' : ''}">${o.html}</div>` : ''}
+    ${o.liveAlign ? `<div class="target card" id="tgt"></div>` : ''}
+    ${o.checklist ? `<div class="checklist" id="ckl"></div>` : ''}
+    <div id="cb"></div>
+    <div class="recbox">
+      <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="#ffffff14" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="url(#gr)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="0"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+        <div class="t"><span id="tm">${o.maxSec}</span><small><span class="mic"></span> listening</small></div></div>
+      ${o.pitch ? `<canvas class="pitch" id="pc" width="700" height="90"></canvas>` : ''}
+      <div class="hud">${hud.map(h => `<div class="chip" id="h_${h}"></div>`).join('')}</div>
+      <div class="live" id="live"><span class="mut">${S.settings.type || !SR ? 'Type what you would say…' : 'Speak now…'}</span></div>
+      ${S.settings.type || !SR ? `<textarea id="typed" placeholder="Typing mode: write it exactly as you'd say it"></textarea>` : ''}
+      <button class="btn big" id="done">${o.doneLabel || 'Done'}</button>
+    </div>`;
+  const rec = new Recorder({
+    onText: r => update(r), onHes: () => { flash('fillers'); if (S.settings.buzz && o.buzz) sfx.buzz(); },
+    onFrame: r => { if (o.pitch) drawPitch(r); },
+    onError: err => { $('#live').innerHTML = `<b style="color:var(--bad)">Microphone blocked (${err}).</b> Allow the mic for this site, or switch on Typing mode in Settings.`; }
+  });
+  RUN.rec = rec;
+  let lastF = 0;
+  const flash = id => { const el = document.getElementById('h_' + id); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } };
+  function update(r) {
+    const txt = r.typeMode ? ($('#typed') ? $('#typed').value : '') : r.text;
+    const tg = E.tagText(txt);
+    if (!r.typeMode) {
+      const fin = r.finals.join(' ');
+      $('#live').innerHTML = fin || r.interim ? `<span class="tx">${hl(E.tagText(fin))}</span> <span class="int">${esc(r.interim)}</span>` : '<span class="mut">Speak now…</span>';
+      $('#live').scrollTop = 1e6;
+    }
+    const f = tg.fillerCount + r.hes.length;
+    if (f > lastF) { flash('fillers'); if (S.settings.buzz && o.buzz) sfx.buzz(); }
+    lastF = f;
+    const el = r.elapsed, words = tg.ws.length;
+    const set = (id, v) => { const e = document.getElementById('h_' + id); if (e) e.innerHTML = v; };
+    set('fillers', `🚫 ${f} filler${f === 1 ? '' : 's'}`); set('words', `💬 ${words} words`);
+    set('wpm', `⏱️ ${el > 4 && words > 3 ? Math.round(words / (el / 60)) : '–'} wpm`);
+    if (o.liveAlign) renderAlign(o.liveAlign, txt);
+    if (o.checklist) $('#ckl').innerHTML = o.checklist(txt).map(c => `<div class="ck ${c.on ? 'on' : ''}">${c.on ? '✓ ' : ''}${c.label}</div>`).join('');
+    r._txt = txt;
+  }
+  function renderAlign(target, txt) {
+    const al = E.align(target.replace(/\s*\/\s*/g, ' '), txt); let wi = 0;
+    $('#tgt').innerHTML = target.split(/\s+/).map(w => w === '/' ? '<span class="pm">‖</span>' : `<span class="w ${al.hit[wi++] ? 'hit' : ''}">${esc(w)}</span>`).join(' ');
+  }
+  hud.forEach(() => {}); update({ text: '', finals: [], interim: '', hes: [], elapsed: 0, typeMode: S.settings.type || !SR });
+  await rec.start();
+  sfx.start();
+  if (rec.typeMode && $('#typed')) { $('#typed').focus(); $('#typed').oninput = () => update(rec); }
+  if (!rec.audio && !rec.typeMode && S.settings.voice) $('#cb').innerHTML = '';
+  let stopped = false; const stopNow = () => { stopped = true; };
+  $('#done').onclick = stopNow;
+  let cbShown = false;
+  while (!stopped) {
+    await sleep(100);
+    if (RUN.aborted) { rec.abort(); throw new Abort(); }
+    const el = rec.elapsed, left = Math.max(0, o.maxSec - el);
+    $('#tm').textContent = Math.ceil(left);
+    $('#arc').setAttribute('stroke-dashoffset', String(414.7 * (el / o.maxSec)));
+    if (left <= 0) break;
+    if (o.curveball && !cbShown && el >= o.curveball.at) { cbShown = true; $('#cb').innerHTML = `<div class="banner">⚡ Curveball: ${esc(o.curveball.text)}</div>`; sfx.tick(); if (navigator.vibrate) navigator.vibrate(80); }
+    if (o.autoStop && o.autoStop(rec)) break;
+    if (o.stopOnPause && !rec.typeMode && rec.finals.length && rec.lastResultAt && !rec.interim && (performance.now() - rec.lastResultAt) / 1000 > o.stopOnPause) break;
+  }
+  if (rec.typeMode) rec.typed = $('#typed') ? $('#typed').value.trim() : '';
+  const out = await rec.stop();
+  sfx.stop();
+  chk();
+  out.typeMode = rec.typeMode;
+  return out;
+}
+function drawPitch(r) {
+  const c = $('#pc'); if (!c) return; const g = c.getContext('2d'); const W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+  const fr = r.frames.filter(f => f.t > r.elapsed - 5); const hz = r.frames.filter(f => f.hz > 0).map(f => f.hz).sort((a, b) => a - b); const med = hz.length ? hz[hz.length >> 1] : 150;
+  g.strokeStyle = '#ffffff18'; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  g.fillStyle = '#22d3ee33'; fr.forEach(f => { const x = W - (r.elapsed - f.t) / 5 * W; const h = Math.max(0, (f.db + 70) / 60) * H * 0.5; g.fillRect(x, H - h, 3, h); });
+  g.strokeStyle = '#a78bfa'; g.lineWidth = 3; g.beginPath(); let pen = false;
+  fr.forEach(f => { if (f.hz > 0) { const st = 12 * Math.log2(f.hz / med); const x = W - (r.elapsed - f.t) / 5 * W, y = H / 2 - st * 4; pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } else pen = false; });
+  g.stroke();
+}
+function hl(tg) {
+  return tg.tk.map(t => { const c = t.t.filter(x => x !== 'starter' || true).join(' '); return c ? `<span class="${c}">${esc(t.o)}</span>` : esc(t.o); }).join(' ');
+}
+
+// ---------------- Games ----------------
+const GAMES = {
+  crisp: { name: 'Crisp', icon: '👄', skill: 'articulation', desc: 'Tongue twisters & tricky words, at speed', run: crispRun,
+    how: 'Read each line aloud as fast as you can while every word stays crystal clear. Over-pronounce the consonants. Speed target rises each level.' },
+  zeroum: { name: 'Zero Um', icon: '🚫', skill: 'fluency', desc: 'Talk on a topic with zero fillers', run: zeroumRun,
+    how: 'Talk on a random topic. Every “um”, “uh”, “like”, “you know” buzzes. When you feel one coming, pause silently instead. Time grows each level.' },
+  pointfirst: { name: 'Point First', icon: '🧱', skill: 'structure', desc: 'Answer in a clear frame', run: pointfirstRun,
+    how: 'Answer a question using a frame (PREP, Problem-Solution-Benefit…). Steps tick as you hit them. Less prep time each level.' },
+  cutit: { name: 'Cut It', icon: '✂️', skill: 'precision', desc: 'Say the long thing in few words', run: cutitRun,
+    how: 'Read a waffly sentence, then say the same meaning in the word budget. Keep the key ideas, lose the padding.' },
+  sharp: { name: 'Sharp Words', icon: '🎯', skill: 'precision', desc: 'Swap vague words for precise ones', run: sharpRun,
+    how: 'Say a sentence that means the vague phrase, using a precise word instead. Cards come back on a spaced-repetition schedule until they stick.' },
+  command: { name: 'Command', icon: '🎙️', skill: 'delivery', desc: 'Statements with authority', run: commandRun,
+    how: 'Read each statement like you mean it: steady pace, lift the key word, land the last word DOWN. The pitch line shows your melody live.' },
+  pace: { name: 'Pace & Pause', icon: '⏱️', skill: 'delivery', desc: 'Hit the pace, own the pauses', run: paceRun,
+    how: 'Read the passage at the target pace and pause at every ‖. Pauses make you sound calm and in control.' },
+  hotseat: { name: 'Hot Seat', icon: '⚡', skill: 'automaticity', desc: 'Real questions, no prep', run: hotseatRun,
+    how: 'Real-life questions (clients, networking, interviews) with seconds to think. Answer directly, no fillers. Curveballs from level 3.' }
+};
+const SKILL_GAMES = { articulation: ['crisp'], fluency: ['zeroum'], structure: ['pointfirst'], precision: ['cutit', 'sharp'], delivery: ['command', 'pace'], automaticity: ['hotseat'] };
+
+async function intro(stage, html, btns = [['go', '🎤 Go']]) {
+  stage.innerHTML = html + `<div class="row wrap" style="margin-top:16px">${btns.map(([id, l, cls]) => `<button class="btn ${cls || ''} ${id === 'go' ? 'big' : ''}" id="${id}">${l}</button>`).join('')}</div>`;
+  return waitBtn(btns.map(b => b[0]));
+}
+const firstVoice = r => { const f = r.frames.find(f => f.v); return f ? f.t : 0; };
+
+async function crispRun(c) {
+  const tier = Math.min(4, Math.ceil(c.lvl / 2) - 1);
+  const pool = E.TWISTERS[tier].concat(tier ? pickN(E.TWISTERS[tier - 1], 2) : []);
+  const lines = pickN(pool, 3), items = [];
+  const targetWpm = 125 + c.lvl * 9;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]; const nw = E.tokens(line).length; const tsec = Math.max(1.4, nw * 60 / targetWpm);
+    $('#stepinfo').textContent = `${i + 1}/${lines.length}`;
+    let choice;
+    do {
+      choice = await intro(c.stage, `<p class="mut">Read it fast <b>and</b> crisp. Target: ${tsec.toFixed(1)}s</p><div class="target card">${esc(line)}</div>`, [['hear', '🔊 Hear it', 'ghost'], ['go', '🎤 Go']]);
+      if (choice === 'hear') await say(line, 0.95);
+    } while (choice === 'hear');
+    let doneAt = null;
+    const r = await recordPhase(c.stage, { liveAlign: line, maxSec: Math.ceil(Math.max(6, tsec * 3 + 2)),
+      autoStop: rec => { const al = E.align(line, rec.typeMode ? ($('#typed') || {}).value || '' : rec.text); if (al.acc >= 0.92 && doneAt == null) doneAt = rec.elapsed; return doneAt != null && rec.elapsed - doneAt > 0.5; } });
+    const al = E.align(line, r.text);
+    const spoken = doneAt != null ? Math.max(0.5, doneAt - firstVoice(r)) : null;
+    const speed = r.typeMode ? 70 : spoken ? E.clamp(100 - Math.max(0, (spoken - tsec - 0.8) / tsec) * 100) : 0;
+    const score = Math.round(al.acc * 75 + speed * 0.25);
+    let wi = 0;
+    items.push({ score, html: `<div>${line.split(/\s+/).map(w => `<span style="color:${al.hit[wi++] ? 'var(--good)' : 'var(--bad)'}">${esc(w)}</span>`).join(' ')}</div><div class="xs mut">${Math.round(al.acc * 100)}% clear${spoken ? ` · ${spoken.toFixed(1)}s (target ${tsec.toFixed(1)}s)` : ''} · heard: “${esc(r.text)}”</div>` });
+    score >= 75 ? sfx.good() : null;
+    c.stage.innerHTML = `<div class="cd" style="font-size:64px">${score}</div><p style="text-align:center" class="mut">${al.acc >= .9 ? 'Clean!' : 'Some words got lost. Slow down slightly and hit the consonants.'}</p>`;
+    await sleep(1300); chk();
+  }
+  const score = Math.round(items.reduce((a, b) => a + b.score, 0) / items.length);
+  const notes = [];
+  const missed = items.filter(i => i.score < 70).length;
+  if (missed) notes.push({ kind: 'warn', title: `${missed} line${missed > 1 ? 's' : ''} lost clarity`, tip: 'Clarity beats speed. Exaggerate every consonant (t, k, p, d) like you’re speaking to someone across a room, then build speed.' });
+  else notes.push({ kind: 'good', title: 'Crisp diction', tip: 'Next level gets faster. Carry this mouth into your next call.' });
+  return { score, items, notes };
+}
+
+async function zeroumRun(c) {
+  const dur = [30, 40, 50, 60, 75, 90, 105, 120, 150, 180][c.lvl - 1];
+  const topic = pick(E.TOPICS);
+  await countdown(c.stage, 5, `<p class="mut">Talk for <b>${dur}s</b>. No um, uh, like, you know. <b>Pause instead.</b></p><div class="prompt huge">${esc(topic)}</div>`);
+  const r = await recordPhase(c.stage, { html: esc(topic), maxSec: dur, hud: ['fillers', 'words', 'wpm'], buzz: true, doneLabel: 'Finish' });
+  const a = r.a; const comp = Math.min(1, r.dur / (dur * 0.8));
+  const score = Math.round((a.scores.fluency ?? 0) * comp);
+  const notes = E.coachNotes(a);
+  if (comp < 1) notes.unshift({ kind: 'warn', title: `Stopped early (${Math.round(r.dur)}s of ${dur}s)`, tip: 'Keep going even when you run dry. Saying “Another angle on this is…” beats stopping.' });
+  return { score, a, notes, extra: { precision: [a.scores.precision, .3], delivery: [a.scores.delivery, .3] } };
+}
+
+function evalFrame(fw, txt) {
+  const ws = E.norm(txt).split(' ').filter(Boolean); const tg = E.tagText(txt);
+  return fw.steps.map(st => {
+    let on = false;
+    if (st.auto === 'start') on = ws.length >= 6 && !tg.tk.slice(0, 3).some(t => t.t.includes('filler'));
+    else { const part = st.late ? ws.slice(Math.floor(ws.length * 0.55)).join(' ') : ws.join(' '); on = (st.late ? ws.length >= 20 : true) && st.re.test(part); }
+    return { label: st.label, on, hint: st.hint };
+  });
+}
+async function pointfirstRun(c) {
+  const fwk = c.lvl <= 3 ? 'PREP' : pick(c.lvl <= 6 ? ['PREP', 'PSB', 'WSN'] : ['PREP', 'PSB', 'PPF', 'WSN']);
+  const fw = E.FRAMEWORKS[fwk]; const q = pick(E.OPINIONS);
+  const prep = Math.max(3, 12 - c.lvl), ans = c.lvl >= 6 ? 45 : 60;
+  const frameHtml = `<div class="card"><b>${fw.name}</b>${fw.steps.map((s, i) => `<div class="sm">${i + 1}. <b>${s.label}</b> <span class="mut">${esc(s.hint)}</span></div>`).join('')}</div>`;
+  await countdown(c.stage, prep, `<div class="prompt">${esc(q)}</div>${frameHtml}<p class="mut sm">Prep time. Decide your one-sentence point.</p>`);
+  const r = await recordPhase(c.stage, { html: esc(q), maxSec: ans, hud: ['fillers', 'words'], checklist: t => evalFrame(fw, t), doneLabel: 'Finish' });
+  const steps = evalFrame(fw, r.text); const got = steps.filter(s => s.on).length;
+  const sc = await intro(c.stage, `<h2>Quick self-check</h2><p class="mut">Honest answers make the training adapt properly.</p><div class="card"><b>Was your main point clear in your first sentence?</b></div>`, [['y1', 'Yes', 'good'], ['n1', 'No', 'ghost']]);
+  const sc2 = await intro(c.stage, `<h2>Quick self-check</h2><div class="card"><b>Did you finish by landing the point (or a clear next step)?</b></div>`, [['y2', 'Yes', 'good'], ['n2', 'No', 'ghost']]);
+  const self = ((sc === 'y1') + (sc2 === 'y2')) * 50;
+  const a = r.a;
+  let score = 0.55 * (got / steps.length * 100) + 0.2 * self + 0.25 * (a.scores.fluency ?? 40);
+  if (a.tg.starter) score -= 6;
+  score = Math.round(E.clamp(a.nWords < 10 ? score * 0.4 : score));
+  const missing = steps.filter(s => !s.on);
+  const notes = [];
+  if (missing.length) notes.push({ kind: 'bad', title: `Missed: ${missing.map(m => m.label).join(', ')}`, tip: `${E.COACH.structure} Signal each step out loud: ${missing.map(m => `${m.label} → ${m.hint}`).join(' · ')}` });
+  else notes.push({ kind: 'good', title: `Full ${fw.name} structure`, tip: 'This is what “clear thinker” sounds like. Use it in your next real answer.' });
+  notes.push(...E.coachNotes(a, { startMatters: true }).slice(0, 2));
+  return { score, a, notes, extra: { fluency: [a.scores.fluency, .3], precision: [a.scores.precision, .3] } };
+}
+
+async function cutitRun(c) {
+  const add = c.lvl <= 2 ? 3 : c.lvl <= 4 ? 2 : c.lvl <= 6 ? 1 : 0;
+  const set = pickN(E.CUTIT, 3), items = [];
+  for (let i = 0; i < set.length; i++) {
+    const it = set[i], budget = it.budget + add;
+    $('#stepinfo').textContent = `${i + 1}/${set.length}`;
+    await intro(c.stage, `<p class="mut">Say this in <b>${budget} words or fewer</b>. Keep the meaning.</p><div class="card prompt">“${esc(it.long)}”</div>`);
+    const r = await recordPhase(c.stage, { html: `<span class="mut sm">≤ ${budget} words:</span><br>“${esc(it.long)}”`, maxSec: 12, stopOnPause: 1.4, hud: ['words'] });
+    const n = E.tokens(r.text).length; const txt = ' ' + E.norm(r.text) + ' ';
+    const cov = it.keys.filter(g => g.some(s => txt.includes(' ' + s))).length / it.keys.length;
+    const bud = n <= budget ? 100 : E.clamp(100 - (n - budget) * 15);
+    const score = n ? Math.round(cov * 65 + bud * 0.35) : 0;
+    items.push({ score, html: `<div>“${esc(r.text) || '<i>nothing heard</i>'}”</div><div class="xs mut">${n} words (budget ${budget}) · ${Math.round(cov * 100)}% of the meaning · model: <b>${esc(it.best)}</b></div>` });
+    c.stage.innerHTML = `<div class="cd" style="font-size:60px">${score}</div><p style="text-align:center">Model answer: <b>${esc(it.best)}</b></p>`;
+    score >= 75 && sfx.good(); await sleep(1900); chk();
+  }
+  const score = Math.round(items.reduce((a, b) => a + b.score, 0) / items.length);
+  return { score, items, notes: [{ kind: score >= 75 ? 'good' : 'warn', title: score >= 75 ? 'Tight and clear' : 'Still some padding', tip: E.COACH.concise }] };
+}
+
+async function sharpRun(c) {
+  const today = dayKey();
+  const all = E.SHARP.map(x => ({ x, st: S.cards[x.weak] }));
+  const due = all.filter(o => o.st && o.st.due <= today).sort((a, b) => a.st.box - b.st.box);
+  const fresh = pickN(all.filter(o => !o.st), 5);
+  const later = pickN(all.filter(o => o.st && o.st.due > today), 5);
+  const deck = due.concat(fresh, later).slice(0, 5).map(o => o.x);
+  const secs = Math.max(7, 14 - c.lvl); const items = []; let hits = 0;
+  for (let i = 0; i < deck.length; i++) {
+    const cd = deck[i]; $('#stepinfo').textContent = `${i + 1}/${deck.length}`;
+    const hint = c.lvl <= 4 ? `<p class="mut sm">Hint: ${pickN(cd.strong, 2).map(w => w[0] + '…'.padEnd(Math.min(w.length, 6), '·')).join('  ')}</p>` : '';
+    await intro(c.stage, `<p class="mut">Say a sentence that means this, using a <b>precise</b> word instead:</p><div class="prompt huge">“${esc(cd.weak)}”</div>${hint}`);
+    let hit = null;
+    const r = await recordPhase(c.stage, { html: `Instead of “${esc(cd.weak)}”…`, maxSec: secs, stopOnPause: 1.2,
+      autoStop: rec => { const t = ' ' + E.norm(rec.typeMode ? '' : rec.text) + ' '; hit = hit || cd.strong.find(s => t.includes(' ' + s)); return false; } });
+    const t = ' ' + E.norm(r.text) + ' '; hit = cd.strong.find(s => t.includes(' ' + s));
+    const st = S.cards[cd.weak] || { box: 0 }; st.box = hit ? Math.min(5, st.box + 1) : 1; st.due = addDays(today, E.LEITNER_DAYS[st.box]); S.cards[cd.weak] = st;
+    if (hit) { hits++; S.powerWord = hit; sfx.good(); }
+    items.push({ score: hit ? 100 : 0, html: `<div><b>${esc(cd.weak)}</b> → ${hit ? `<span style="color:var(--good)">${esc(hit)} ✓</span>` : '<span style="color:var(--bad)">missed</span>'}</div><div class="xs mut">Precise options: ${cd.strong.slice(0, 5).join(', ')} · you said: “${esc(r.text)}”</div>` });
+    c.stage.innerHTML = `<div class="cd" style="font-size:54px">${hit ? '✓ ' + esc(hit) : '✗'}</div><p style="text-align:center" class="mut">Options: ${cd.strong.slice(0, 5).join(' · ')}</p>`;
+    await sleep(1500); chk();
+  }
+  const score = Math.round(hits / deck.length * 100);
+  return { score, items, notes: [{ kind: score >= 80 ? 'good' : 'warn', title: `${hits}/${deck.length} precise swaps`, tip: 'Missed cards come back tomorrow; mastered ones come back less often (spaced repetition). Use today’s word in a real conversation.' }] };
+}
+
+async function commandRun(c) {
+  const per = c.lvl >= 8 ? 3 : c.lvl >= 5 ? 2 : 1; const pool = pickN(E.COMMANDS, 3 * per);
+  const lines = [0, 1, 2].map(i => pool.slice(i * per, i * per + per).join(' ')); const items = []; const allA = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]; $('#stepinfo').textContent = `${i + 1}/3`;
+    await intro(c.stage, `<p class="mut">Steady pace · lift the key word · land the last word <b>DOWN</b>.</p><div class="target card">${esc(line)}</div>`);
+    const r = await recordPhase(c.stage, { html: '', liveAlign: line, pitch: true, maxSec: Math.ceil(5 + E.tokens(line).length * 0.7), stopOnPause: 1.3 });
+    const a = r.a, au = a.au; allA.push(a);
+    let score, sub;
+    if (!au || au.noVoice || au.pitchSt == null) { score = Math.round(E.align(line, r.text).acc * 70); sub = 'Voice analysis needs microphone access (Settings → Voice analysis).'; }
+    else {
+      const endS = au.lastDir === 'fall' ? 100 : au.lastDir === 'flat' ? 65 : au.lastDir === 'rise' ? 20 : 60;
+      const p = au.pitchSt; const pitchS = p < 1 ? 35 : p < 2 ? 35 + (p - 1) * 65 : p <= 6 ? 100 : 80;
+      const paceS = a.nWords >= 4 ? E.clamp(100 - Math.max(0, Math.abs(a.wpm - 145) - 25) * 2) : 70;
+      const volS = au.trail != null ? E.clamp(100 - au.trail * 90) : 85;
+      score = Math.round(0.4 * endS + 0.25 * pitchS + 0.2 * paceS + 0.15 * volS);
+      sub = `Ending: <b>${au.lastDir === 'fall' ? '↘ falling ✓' : au.lastDir === 'rise' ? '↗ rising ✗' : au.lastDir === 'flat' ? '→ flat' : 'unclear'}</b> · pitch range ${p.toFixed(1)} st · ${a.wpm} wpm`;
+    }
+    items.push({ score, html: `<div>${esc(line)}</div><div class="xs mut">${sub}</div>` });
+    c.stage.innerHTML = `<div class="cd" style="font-size:60px">${score}</div><p style="text-align:center" class="mut">${sub}</p>`;
+    score >= 75 && sfx.good(); await sleep(1700); chk();
+  }
+  const score = Math.round(items.reduce((a, b) => a + b.score, 0) / items.length);
+  const rises = allA.filter(a => a.au && a.au.lastDir === 'rise').length;
+  const notes = [];
+  if (rises) notes.push({ kind: 'bad', title: `${rises} statement${rises > 1 ? 's' : ''} ended rising`, tip: E.COACH.uptalk });
+  const flat = allA.filter(a => a.au && a.au.pitchSt != null && a.au.pitchSt < 1.8).length;
+  if (flat) notes.push({ kind: 'warn', title: 'Flat melody', tip: E.COACH.monotone });
+  if (!notes.length) notes.push({ kind: 'good', title: 'You sound like you mean it', tip: 'Falling endings + varied pitch = authority. Use it on your next call.' });
+  return { score, items, notes };
+}
+
+async function paceRun(c) {
+  const para = pick(E.PACE), marks = (para.match(/\//g) || []).length, clean = para.replace(/\s*\/\s*/g, ' ');
+  const target = Math.min(165, 132 + c.lvl * 3), tol = Math.max(8, 28 - c.lvl * 2);
+  const nw = E.tokens(clean).length;
+  let ch;
+  do {
+    ch = await intro(c.stage, `<p class="mut">Read at about <b>${target} words/min</b> and pause at every <b style="color:var(--a2)">‖</b>.</p><div class="target card">${esc(para).replace(/ \/ /g, ' <span class="pm">‖</span> ')}</div>`, [['hear', '🔊 Hear the pace', 'ghost'], ['go', '🎤 Go']]);
+    if (ch === 'hear') await say(para.replace(/ \/ /g, ', '), target / 165);
+  } while (ch === 'hear');
+  let done = null;
+  const r = await recordPhase(c.stage, { liveAlign: para, maxSec: Math.ceil(nw * 60 / target * 2 + 6), hud: ['wpm'],
+    autoStop: rec => { if (rec.typeMode) return false; const al = E.align(clean, rec.text); if (al.acc >= 0.9 && done == null) done = rec.elapsed; return done != null && rec.elapsed - done > 0.8; } });
+  const a = r.a, au = a.au; const acc = E.align(clean, r.text).acc;
+  const paceS = a.nWords >= 8 ? E.clamp(100 - Math.max(0, Math.abs(a.wpm - target) - tol) * 3) : 0;
+  const pauseS = au && !au.noVoice ? E.clamp(100 - Math.abs(au.pauses - marks) * 15) : 70;
+  const score = Math.round(0.5 * paceS + 0.3 * pauseS + 0.2 * acc * 100);
+  const notes = [];
+  if (a.wpm > target + tol) notes.push({ kind: 'bad', title: `Too fast: ${a.wpm} wpm (target ${target})`, tip: E.COACH.fast });
+  else if (a.wpm < target - tol) notes.push({ kind: 'warn', title: `Too slow: ${a.wpm} wpm (target ${target})`, tip: E.COACH.slow });
+  else notes.push({ kind: 'good', title: `On pace: ${a.wpm} wpm`, tip: 'Measured and easy to follow.' });
+  if (au && !au.noVoice) notes.push({ kind: Math.abs(au.pauses - marks) <= 1 ? 'good' : 'warn', title: `${au.pauses} pauses (passage has ${marks})`, tip: 'A pause after a key line lets it land. Count “one” in your head.' });
+  return { score, a, notes, items: [{ score, html: `<div class="xs mut">${Math.round(acc * 100)}% of words clear · ${a.wpm} wpm</div>` }] };
+}
+
+async function hotseatRun(c) {
+  const qn = c.lvl <= 2 ? 2 : c.lvl <= 5 ? 3 : 4, think = Math.max(2, 7 - Math.ceil(c.lvl / 2)), ans = Math.min(60, 30 + c.lvl * 3);
+  const qs = pickN(E.HOTSEAT, qn), items = []; let texts = [], frames = [], hes = [], dur = 0, off = 0, conf = [];
+  for (let i = 0; i < qs.length; i++) {
+    const q = qs[i]; $('#stepinfo').textContent = `${i + 1}/${qs.length}`;
+    c.stage.innerHTML = `<div class="prompt huge">${esc(q)}</div>`; await say(q); chk();
+    await countdown(c.stage, think, `<div class="prompt huge">${esc(q)}</div><p class="mut">Think. Answer first, then explain.</p>`);
+    const r = await recordPhase(c.stage, { html: esc(q), maxSec: ans, hud: ['fillers', 'words'], buzz: true, doneLabel: 'Done answering',
+      curveball: c.lvl >= 3 ? { at: ans * 0.45, text: pick(E.CURVEBALLS) } : null });
+    const a = r.a; const first = a.tg.tk.slice(0, 5);
+    const direct = a.nWords >= 3 && !first.some(t => t.t.length) ? 100 : 50;
+    let s = 0.4 * (a.scores.fluency ?? 0) + 0.25 * (a.scores.precision ?? 60) + 0.2 * (a.scores.delivery ?? 60) + 0.15 * direct;
+    if (a.nWords < 15) s *= Math.max(0.3, a.nWords / 15);
+    s = Math.round(s);
+    items.push({ score: s, html: `<div><b>${esc(q)}</b></div><div class="tx sm">${hl(a.tg) || '<i>nothing heard</i>'}</div><div class="xs mut">${a.tg.fillerCount + a.hes} fillers · ${a.wpm} wpm${direct === 100 ? ' · direct start ✓' : ' · slow start'}</div>` });
+    texts.push(r.text); r.frames.forEach(f => frames.push({ ...f, t: f.t + off })); r.hes.forEach(h => hes.push(h + off)); off += r.dur + 0.6; dur += r.dur; if (r.conf) conf.push(r.conf);
+  }
+  const a = E.analyze(texts.join(' '), dur, frames.length ? frames : null, hes, conf.length ? conf.reduce((x, y) => x + y) / conf.length : 0);
+  const score = Math.round(items.reduce((x, y) => x + y.score, 0) / items.length);
+  return { score, a, items, notes: E.coachNotes(a, { startMatters: true }), extra: { fluency: [a.scores.fluency, .4], precision: [a.scores.precision, .3], delivery: [a.scores.delivery, .3], articulation: [a.scores.articulation, .2] } };
+}
+
+// ---------------- Applying results ----------------
+const BADGES = [
+  ['first', '🎤', 'First words', s => s.history.length >= 1],
+  ['workout', '🏋️', 'First workout', s => s.stats.workouts >= 1],
+  ['s3', '🔥', '3-day streak', s => s.streak.best >= 3],
+  ['s7', '🔥', '7-day streak', s => s.streak.best >= 7],
+  ['s30', '🏆', '30-day streak', s => s.streak.best >= 30],
+  ['s66', '🧬', '66 days: habit', s => s.streak.best >= 66],
+  ['clean', '✨', 'Clean minute', s => s.history.some(h => h.m && h.m.clean)],
+  ['three', '⭐', 'Three stars', s => s.history.some(h => h.score >= 90)],
+  ['lvl5', '📶', 'Level 5 game', s => Object.values(s.games).some(g => g.lvl >= 5)],
+  ['lvl10', '👑', 'Max level', s => Object.values(s.games).some(g => g.lvl >= 10)],
+  ['all', '🧩', 'All-rounder', s => Object.values(s.games).every(g => g.plays > 0)],
+  ['mis5', '🌍', '5 real missions', s => s.missionsDone >= 5],
+  ['w1k', '💬', '1,000 words', s => s.stats.words >= 1000],
+  ['w10k', '📚', '10,000 words', s => s.stats.words >= 10000]
+];
+function touchStreak() {
+  const t = dayKey(), st = S.streak;
+  if (st.last === t) return;
+  if (st.last && daysBetween(st.last, t) === 1) st.count++;
+  else if (st.last && daysBetween(st.last, t) === 2 && st.freezes > 0) { st.freezes--; st.count++; toast('🧊 Streak freeze used. Streak saved!'); }
+  else st.count = 1;
+  st.last = t; st.best = Math.max(st.best, st.count);
+  if (st.count % 7 === 0 && st.freezes < 2) { st.freezes++; setTimeout(() => toast('🧊 +1 streak freeze earned'), 2400); }
+}
+function applyResult(id, res) {
+  const g = S.games[id], G = GAMES[id], lvl = g.lvl, before = E.playerLevel(S.xp).lvl;
+  g.plays++; g.best = Math.max(g.best, res.score);
+  const change = E.adapt(g, res.score);
+  S.skills[G.skill] = E.emaSkill(S.skills[G.skill], res.score);
+  for (const [k, [v, w]] of Object.entries(res.extra || {})) if (v != null) S.skills[k] = E.emaSkill(S.skills[k], v, w);
+  const st = E.stars(res.score); const xp = 10 + Math.round(res.score / 2) + st * 5;
+  S.xp += xp;
+  const a = res.a;
+  const m = a ? { fpm: +a.fpm.toFixed(2), wpm: a.wpm, words: a.nWords, secs: Math.round(a.durSec), clean: a.durSec >= 55 && a.tg.fillerCount + a.hes === 0 && a.nWords > 60 } : null;
+  S.history.push({ d: dayKey(), ts: Date.now(), g: id, lvl, score: res.score, m });
+  if (S.history.length > 1500) S.history = S.history.slice(-1500);
+  if (a) { S.stats.words += a.nWords; S.stats.secs += Math.round(a.durSec); }
+  touchStreak();
+  const newB = BADGES.filter(b => !S.badges.includes(b[0]) && b[3](S)); newB.forEach(b => S.badges.push(b[0]));
+  save();
+  return { xp, stars: st, change, newLvl: g.lvl, levelUp: E.playerLevel(S.xp).lvl > before, newB };
+}
+
+async function play(id, opts = {}) {
+  const G = GAMES[id];
+  RUN = { aborted: false };
+  const g = S.games[id];
+  const stage = shell(`${G.icon} ${G.name}`, `Level ${g.lvl} · ${E.SKILLS[G.skill].name}${opts.step ? ` · Workout ${opts.step}` : ''}`);
+  try {
+    if (!opts.skipIntro) {
+      const ch = await intro(stage, `<h2>${G.icon} ${G.name} <span class="mut sm">Lv ${g.lvl}</span></h2><p>${G.how}</p>${!SR && !S.settings.type ? '' : ''}${S.settings.type || !SR ? `<p class="tag">Typing mode${!SR ? ': this browser has no speech recognition. Use Chrome, Edge or Safari for voice.' : ''}</p>` : ''}`, [['go', 'Start'], ['back', 'Back', 'ghost']]);
+      if (ch === 'back') { exitRun(); return go('home'); }
+    }
+    const res = await G.run({ lvl: g.lvl, stage });
+    const out = applyResult(id, res);
+    return await results(id, res, out, opts);
+  } catch (e) {
+    if (e instanceof Abort) return 'abort';
+    console.error(e); stage.innerHTML = `<div class="card"><b>Something went wrong.</b><p class="mut sm">${esc(e.message)}</p><button class="btn" onclick="go('home')">Home</button></div>`; return 'error';
+  }
+}
+
+function results(id, res, out, opts) {
+  const G = GAMES[id];
+  if (out.levelUp || out.change > 0) sfx.level(); else if (res.score >= 60) sfx.good();
+  const stage = $('#stage');
+  stage.innerHTML = `
+    <div style="text-align:center;margin-top:10px">
+      <div class="score">${res.score}</div>
+      <div class="stars">${'★'.repeat(out.stars)}<span style="opacity:.2">${'★'.repeat(3 - out.stars)}</span></div>
+      <div class="row" style="justify-content:center;margin-top:8px"><span class="pill">+${out.xp} XP</span>${out.change > 0 ? `<span class="pill" style="color:var(--good)">▲ ${G.name} level ${out.newLvl}</span>` : out.change < 0 ? `<span class="pill" style="color:var(--warn)">▼ easing to level ${out.newLvl}</span>` : ''}</div>
+      ${out.levelUp ? `<div class="banner" style="margin-top:12px">🎉 You reached level ${E.playerLevel(S.xp).lvl}: ${E.playerLevel(S.xp).title}</div>` : ''}
+      ${out.newB.map(b => `<div class="banner" style="margin-top:8px;background:linear-gradient(135deg,#6d28d9,#a78bfa)">${b[1]} Badge: ${b[2]}</div>`).join('')}
+    </div>
+    ${res.a ? `<div class="hud" style="margin-top:14px">
+      <div class="chip">🚫 ${res.a.tg.fillerCount + res.a.hes} filler${res.a.tg.fillerCount + res.a.hes === 1 ? "" : "s"}</div><div class="chip">⏱️ ${res.a.wpm} wpm</div><div class="chip">💬 ${res.a.nWords} words</div>
+      ${res.a.au && res.a.au.pitchSt != null ? `<div class="chip">🎵 ${res.a.au.pitchSt.toFixed(1)} st range</div>` : ''}
+      ${res.a.au && res.a.au.uptalk != null ? `<div class="chip">↗ ${Math.round(res.a.au.uptalk * 100)}% rising</div>` : ''}</div>` : ''}
+    <h3 style="margin-top:18px">Coach</h3>
+    ${res.notes.map(n => `<div class="note ${n.kind}"><div class="d"></div><div><b>${esc(n.title)}</b><span class="sm mut">${esc(n.tip)}</span></div></div>`).join('')}
+    ${res.items ? `<h3 style="margin-top:16px">Rounds</h3>${res.items.map(i => `<div class="item"><div class="s">${i.score}</div><div class="sp">${i.html}</div></div>`).join('')}` : ''}
+    ${res.a && res.a.text && !res.items ? `<h3 style="margin-top:16px">What you said</h3><div class="card tx">${hl(res.a.tg)}</div>
+      <div class="xs mut legend"><span style="color:var(--bad)">filler</span><span style="color:var(--warn)">hedge</span><span style="color:#7dd3fc">vague</span><span style="color:#c4b5fd">repeat</span></div>` : ''}
+    <div class="row" style="margin-top:18px">${opts.onNext ? `<button class="btn big" id="next">Next ▸</button>` : `<button class="btn ghost" id="home">Home</button><button class="btn sp" id="again">Play again</button>`}</div>`;
+  return new Promise(resolve => {
+    if (opts.onNext) $('#next').onclick = () => resolve('next');
+    else { $('#home').onclick = () => { exitRun(); go('home'); resolve('home'); }; $('#again').onclick = () => { resolve('again'); play(id); }; }
+    window.scrollTo(0, 0);
+  });
+}
+
+// ---------------- Daily workout ----------------
+function ranked() { return Object.keys(E.SKILLS).map(k => [k, S.skills[k] == null ? 45 : S.skills[k]]).sort((a, b) => a[1] - b[1]); }
+function weakest() { return ranked()[0][0]; }
+function buildWorkout() {
+  const day = new Date().getDate();
+  const w = ranked().map(r => r[0]).filter(k => k !== 'articulation' && k !== 'automaticity');
+  const g = w.slice(0, 2).map((k, i) => { const opts = SKILL_GAMES[k]; return opts[(day + i) % opts.length]; });
+  return ['warmup', 'crisp', ...new Set(g), 'hotseat'];
+}
+async function warmup(stage) {
+  const steps = [
+    { n: 'Box breathing', s: 16, t: 'Breathe in for 4, hold 4, out 4, hold 4. Low breath, belly not chest.', breath: true },
+    { n: 'Lip trills', s: 12, t: 'Blow through relaxed lips, “brrrr”, sliding your pitch up and down.' },
+    { n: 'Hum to open', s: 12, t: 'Hum “mmm”, then open to “mah”. Feel the buzz on your lips. Repeat.' },
+    { n: 'Jaw & tongue', s: 12, t: 'Big slow chewing motions, then tongue circles behind your lips.' },
+    { n: 'Power posture', s: 8, t: 'Stand or sit tall, shoulders back, chin level. Speak from here.' }
+  ];
+  for (const st of steps) {
+    chk(); say(st.n + '. ' + st.t, 1.05);
+    for (let i = st.s; i > 0; i--) {
+      chk();
+      stage.innerHTML = `<p class="mut">Warm-up · voice & body</p><h2>${st.n}</h2><p>${st.t}</p>${st.breath ? `<div class="breath" id="br"></div>` : ''}<div class="cd" style="font-size:54px">${i}</div><div style="text-align:center"><button class="btn ghost sm" id="skipw">Skip ▸</button></div>`;
+      if (st.breath) { const ph = Math.floor((st.s - i) / 4) % 4; $('#br').style.transform = `scale(${ph === 0 || ph === 1 ? 1.15 : 0.7})`; }
+      if ((await waitBtn(['skipw'], 1000)) === 'skipw') break;
+    }
+  }
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+async function workout() {
+  const plan = buildWorkout(); let total = 0, n = 0;
+  RUN = { aborted: false };
+  for (let i = 0; i < plan.length; i++) {
+    const step = `${i + 1}/${plan.length}`;
+    if (plan[i] === 'warmup') {
+      RUN = { aborted: false }; const stage = shell('🌅 Warm-up', `Workout ${step}`);
+      try { await warmup(stage); } catch (e) { if (e instanceof Abort) return; }
+      continue;
+    }
+    const r = await new Promise(async resolve => { const v = await play(plan[i], { step, onNext: true, skipIntro: false }); resolve(v); });
+    if (r === 'abort' || r === 'error') return;
+    const last = S.history[S.history.length - 1]; total += last.score; n++;
+  }
+  S.workoutDay = dayKey(); S.stats.workouts++; S.xp += 50;
+  const newB = BADGES.filter(b => !S.badges.includes(b[0]) && b[3](S)); newB.forEach(b => S.badges.push(b[0]));
+  ensureMission(); save(); sfx.level(); Hub.release();
+  const stage = shell('✅ Workout complete', '');
+  stage.innerHTML = `<div style="text-align:center"><div class="score">${Math.round(total / Math.max(1, n))}</div><p class="mut">average score · +50 XP bonus · 🔥 ${S.streak.count}-day streak</p></div>
+    <div class="card hero"><div class="xs" style="opacity:.8">TODAY’S REAL-WORLD MISSION</div><h3 style="margin-top:6px">${esc(S.mission.text)}</h3><p class="sm" style="opacity:.85">This is where the change actually happens. Tomorrow I’ll ask how it went.</p></div>
+    <button class="btn big" id="h">Done</button>`;
+  $('#h').onclick = () => go('home');
+}
+
+// ---------------- Missions + real-world check-in ----------------
+function ensureMission() {
+  const t = dayKey();
+  if (S.mission && S.mission.d === t) return;
+  if (S.mission && S.mission.status == null && S.mission.d < t) return; // awaiting check-in
+  const k = weakest(); const txt = pick(E.MISSIONS[k]).replace('{word}', S.powerWord || 'crucial');
+  S.mission = { d: t, skill: k, text: txt, status: null }; save();
+}
+function missionCheck(v) {
+  S.mission.status = v; const xp = v === 'yes' ? 40 : v === 'partly' ? 20 : 0; S.xp += xp; if (v === 'yes') S.missionsDone++;
+  if (xp) toast(`🌍 +${xp} XP for real-world practice`);
+  S.mission = null; ensureMission(); save(); go('home');
+}
+function realLife(v) { S.reallife = S.reallife.filter(r => r.d !== dayKey()); S.reallife.push({ d: dayKey(), v }); S.xp += 5; save(); toast('Logged. Real-life clarity is the score that matters.'); go('home'); }
+
+// ---------------- Charts ----------------
+function radar(size = 250) {
+  const ks = Object.keys(E.SKILLS), c = size / 2, R = size / 2 - 34;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / ks.length; return [c + Math.cos(a) * R * v, c + Math.sin(a) * R * v]; };
+  let g = '';
+  [0.25, 0.5, 0.75, 1].forEach(l => g += `<polygon points="${ks.map((_, i) => pt(i, l).join(',')).join(' ')}" fill="none" stroke="#ffffff18"/>`);
+  ks.forEach((k, i) => { const [x, y] = pt(i, 1); g += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#ffffff14"/>`; const [lx, ly] = pt(i, 1.2); g += `<text x="${lx}" y="${ly + 4}" fill="#cbd5ff" font-size="11" font-weight="700" text-anchor="middle">${E.SKILLS[k].icon} ${S.skills[k] ?? '–'}</text>`; });
+  g += `<polygon points="${ks.map((k, i) => pt(i, (S.skills[k] ?? 0) / 100).join(',')).join(' ')}" fill="#7c5cff55" stroke="#a78bfa" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size + 40}px;display:block;margin:auto">${g}</svg>`;
+}
+function spark(vals, { color = '#22d3ee', h = 70, band, unit = '' } = {}) {
+  if (vals.length < 2) return `<div class="xs mut">Play a few more sessions to see a trend.</div>`;
+  const W = 300, mn = Math.min(...vals, band ? band[0] : Infinity), mx = Math.max(...vals, band ? band[1] : -Infinity), rg = mx - mn || 1;
+  const xy = vals.map((v, i) => [i / (vals.length - 1) * W, h - 6 - (v - mn) / rg * (h - 12)]);
+  const bandSvg = band ? `<rect x="0" width="${W}" y="${h - 6 - (band[1] - mn) / rg * (h - 12)}" height="${(band[1] - band[0]) / rg * (h - 12)}" fill="#4ade8018"/>` : '';
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none">${bandSvg}<polyline points="${xy.map(p => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${color}"/>`).join('')}</svg><div class="xs mut row"><span>first: ${vals[0]}${unit}</span><span class="sp"></span><span>latest: <b style="color:#fff">${vals[vals.length - 1]}${unit}</b></span></div>`;
+}
+function daily(fn) { const by = {}; S.history.forEach(h => { const v = fn(h); if (v != null) (by[h.d] = by[h.d] || []).push(v); }); return Object.keys(by).sort().slice(-30).map(d => Math.round(by[d].reduce((a, b) => a + b, 0) / by[d].length * 10) / 10); }
+
+// ---------------- Screens ----------------
+function go(scr) {
+  $('#nav').classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === scr));
+  ({ home, progress, science, settings })[scr]();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
+
+function home() {
+  if (!S.onboarded) return onboarding();
+  ensureMission();
+  const pl = E.playerLevel(S.xp), t = dayKey(), done = S.workoutDay === t;
+  const risk = S.streak.last && S.streak.last !== t && daysBetween(S.streak.last, t) === 1;
+  const wk = weakest(), plan = buildWorkout();
+  const pending = S.mission && S.mission.status == null && S.mission.d < t;
+  const loggedToday = S.reallife.some(r => r.d === t);
+  app.innerHTML = `
+  <div class="top"><div class="logo">🎙️ Speak <b>Gym</b></div><div class="sp"></div>
+    <div class="pill" title="Streak">🔥 ${S.streak.count}${S.streak.freezes ? ` <span class="xs">🧊${S.streak.freezes}</span>` : ''}</div><div class="pill">Lv ${pl.lvl}</div></div>
+  <div class="row xs mut" style="margin:4px 0 4px"><span>${pl.title}</span><span class="sp"></span><span>${S.xp - pl.cur}/${pl.next - pl.cur} XP</span></div>
+  <div class="xpbar"><i style="width:${(S.xp - pl.cur) / (pl.next - pl.cur) * 100}%"></i></div>
+  ${risk ? `<div class="card" style="border-color:var(--warn)">🔥 <b>Keep your ${S.streak.count}-day streak.</b> <span class="mut">One round today keeps it alive.</span></div>` : ''}
+  ${pending ? `<div class="card hero"><div class="xs" style="opacity:.8">YESTERDAY’S MISSION</div><h3 style="margin:6px 0 10px">${esc(S.mission.text)}</h3><div class="row"><button class="btn good sm sp" onclick="missionCheck('yes')">Did it ✓</button><button class="btn ghost sm sp" onclick="missionCheck('partly')">Partly</button><button class="btn ghost sm sp" onclick="missionCheck('no')">Not yet</button></div></div>` : ''}
+  <div class="card ${done ? '' : 'hero'}">
+    <div class="row"><div class="sp"><div class="xs" style="opacity:.8">${done ? 'DONE TODAY ✓' : 'TODAY’S WORKOUT · ~8 MIN'}</div>
+    <h2 style="margin-top:4px">${done ? 'Workout complete' : 'Daily Workout'}</h2>
+    <div class="sm" style="opacity:.85">${plan.map(p => p === 'warmup' ? '🌅 Warm-up' : GAMES[p].icon + ' ' + GAMES[p].name).join(' → ')}</div></div></div>
+    <button class="btn big" style="margin-top:12px;${done ? '' : 'background:#fff;color:#2a1f7a'}" id="wo">${done ? 'Train again' : '▶ Start workout'}</button>
+  </div>
+  ${!pending && S.mission ? `<div class="card"><div class="xs mut">TODAY’S REAL-WORLD MISSION · ${E.SKILLS[S.mission.skill].icon} ${E.SKILLS[S.mission.skill].name}</div><div style="margin-top:6px;font-weight:650">${esc(S.mission.text)}</div></div>` : ''}
+  <div class="card"><div class="row"><h3 class="sp">Your voice profile</h3><span class="tag">Focus: ${E.SKILLS[wk].icon} ${E.SKILLS[wk].name}</span></div>${radar(240)}</div>
+  <h3 style="margin-top:18px">Games</h3>
+  <div class="grid">${GAME_IDS.map(id => { const G = GAMES[id]; const g = S.games[id]; return `<div class="game ${G.skill === wk ? 'focus' : ''}" data-g="${id}"><div class="lv" style="color:${E.SKILLS[G.skill].color}">Lv ${g.lvl}</div><div class="ic">${G.icon}</div><div class="nm">${G.name}</div><div class="ds">${G.desc}</div>${g.best ? `<div class="xs mut" style="margin-top:4px">best ${g.best}</div>` : ''}</div>`; }).join('')}</div>
+  ${loggedToday ? '' : `<div class="card"><h3>Real-world check-in</h3><p class="sm mut">How clearly and confidently did you speak in real conversations today?</p><div class="emo">${['😣', '😕', '😐', '🙂', '😎'].map((e, i) => `<button onclick="realLife(${i + 1})">${e}</button>`).join('')}</div></div>`}
+  ${!SR ? `<div class="card sm" style="border-color:var(--warn)">⚠️ This browser has no speech recognition, so you're in typing mode. Open in <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> for real-time voice.</div>` : ''}`;
+  $('#wo').onclick = () => workout();
+  document.querySelectorAll('.game').forEach(el => el.onclick = () => play(el.dataset.g));
+}
+
+async function onboarding() {
+  $('#nav').classList.add('hidden');
+  app.innerHTML = `<div style="text-align:center;margin-top:30px"><div style="font-size:64px">🎙️</div><h1>Speak <span style="color:var(--a2)">Gym</span></h1>
+    <p class="mut">Ten minutes a day to make clear, concise, confident speech your default.</p></div>
+    <div class="card"><b>How it works</b><ul class="sm" style="padding-left:18px;margin:8px 0">
+    <li>Speak out loud. It listens live and flags fillers, pace, pitch and structure.</li>
+    <li>It finds your weak spots and builds each day’s workout around them.</li>
+    <li>Every game levels up as you improve.</li>
+    <li>Daily real-world missions move the skill into your actual conversations.</li></ul></div>
+    <div class="card"><b>First: a 45-second baseline.</b><p class="sm mut">Tell me about yourself and what you’re working on right now. Talk naturally; this sets your starting profile.</p></div>
+    <button class="btn big" id="base">🎤 Record my baseline</button><div style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="skip">Skip for now</button></div>
+    <p class="xs mut" style="text-align:center;margin-top:14px">Your browser will ask for the microphone. Audio is analysed on this device; speech-to-text uses your browser’s built-in recogniser. Nothing is stored online.</p>`;
+  $('#skip').onclick = () => { S.onboarded = true; save(); go('home'); };
+  $('#base').onclick = async () => {
+    RUN = { aborted: false };
+    const stage = shell('🎤 Baseline', 'Tell me about yourself and what you’re working on');
+    try {
+      const r = await recordPhase(stage, { html: 'Tell me about yourself and what you’re working on right now.', maxSec: 45, hud: ['fillers', 'words', 'wpm'], doneLabel: 'Finish' });
+      const a = r.a, s = a.scores;
+      ['fluency', 'precision', 'delivery', 'articulation'].forEach(k => { if (s[k] != null) S.skills[k] = s[k]; });
+      if (s.overall) S.skills.automaticity = Math.round(s.overall * 0.9);
+      S.onboarded = true; S.history.push({ d: dayKey(), ts: Date.now(), g: 'baseline', lvl: 0, score: s.overall, m: { fpm: +a.fpm.toFixed(2), wpm: a.wpm, words: a.nWords, secs: Math.round(a.durSec) } });
+      S.stats.words += a.nWords; S.stats.secs += Math.round(a.durSec); touchStreak(); save();
+      await results('hotseat', { score: s.overall, a, notes: E.coachNotes(a, { startMatters: true }) }, { xp: 0, stars: E.stars(s.overall), change: 0, newB: [] }, { onNext: true });
+      Hub.release(); go('home');
+    } catch (e) { if (!(e instanceof Abort)) console.error(e); }
+  };
+}
+
+function progress() {
+  const t = S.history.filter(h => h.g !== 'baseline');
+  const mins = Math.round(S.stats.secs / 60);
+  app.innerHTML = `<h1>Progress</h1>
+  <div class="row wrap"><span class="pill">🔥 ${S.streak.count} now · best ${S.streak.best}</span><span class="pill">🎮 ${t.length} rounds</span><span class="pill">🗣️ ${S.stats.words.toLocaleString()} words</span><span class="pill">⏱️ ${mins} min spoken</span><span class="pill">🌍 ${S.missionsDone} missions</span></div>
+  <div class="card">${radar(260)}${Object.entries(E.SKILLS).map(([k, sk]) => `<div class="skillrow"><div class="l">${sk.icon} ${sk.name}</div><div class="bar"><i style="width:${S.skills[k] ?? 0}%;background:${sk.color}"></i></div><div class="n">${S.skills[k] ?? '–'}</div></div>`).join('')}</div>
+  <div class="card"><h3>Fillers per minute <span class="xs mut">(lower is better · elite &lt; 1)</span></h3>${spark(daily(h => h.m && h.m.secs >= 15 ? h.m.fpm : null), { color: '#fb7185', band: [0, 1] })}</div>
+  <div class="card"><h3>Speaking pace <span class="xs mut">(words/min · sweet spot 135–165)</span></h3>${spark(daily(h => h.m && h.m.words >= 12 ? h.m.wpm : null), { color: '#38bdf8', band: [135, 165] })}</div>
+  <div class="card"><h3>Average score</h3>${spark(daily(h => h.score), { color: '#a78bfa' })}</div>
+  <div class="card"><h3>Real-world clarity <span class="xs mut">(your daily check-in, 1–5)</span></h3>${spark(S.reallife.slice(-30).map(r => r.v), { color: '#4ade80', band: [4, 5] })}</div>
+  <div class="card"><h3>Badges</h3>${BADGES.map(b => `<div class="badge ${S.badges.includes(b[0]) ? '' : 'off'}"><div class="e">${b[1]}</div>${b[2]}</div>`).join('')}</div>
+  <div class="card"><h3>Recent</h3>${t.slice(-12).reverse().map(h => `<div class="row sm" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${GAMES[h.g] ? GAMES[h.g].icon + ' ' + GAMES[h.g].name : h.g}</span><span class="mut xs">Lv ${h.lvl} · ${h.d}</span><span class="sp"></span><b>${h.score}</b></div>`).join('') || '<p class="mut sm">No rounds yet.</p>'}</div>`;
+}
+
+function science() {
+  app.innerHTML = `<h1>The method</h1><p class="mut">Why this changes how you talk in real life, not just in the app.</p>
+  <div class="card sci"><ul style="padding-left:18px;margin:0">
+  <li><b>Awareness + a replacement habit (habit reversal).</b> Filler words drop fast when you (1) notice each one in real time and (2) swap in a competing response: a silent pause. Every game buzzes on fillers and Zero Um trains the pause. <span class="xs mut">Mancuso &amp; Miltenberger, J. Applied Behavior Analysis 2016; Spieler &amp; Miltenberger 2017.</span></li>
+  <li><b>Immediate, specific feedback.</b> Live transcript, filler counter, pitch line and a coach note on your #1 issue after every round. Feedback within seconds is what makes practice deliberate. <span class="xs mut">Ericsson, deliberate practice.</span></li>
+  <li><b>Adaptive difficulty.</b> Each game steps up after a strong round and eases off after two weak ones, keeping you at the edge of your ability where learning is fastest. Your weakest skill drives each day’s workout. <span class="xs mut">Bjork, desirable difficulties.</span></li>
+  <li><b>Falling intonation = confidence.</b> Listeners judge rising (question-like) endings as less confident and declining endings as more confident. Command and the pitch line train statements that land down. <span class="xs mut">Roche et al., Frontiers in Psychology 2023.</span></li>
+  <li><b>Structure on demand.</b> PREP, Problem-Solution-Benefit and What-So what-Now what give your brain a route, so you can build sentences live without rambling. Point First makes the signposts automatic. <span class="xs mut">Bottom-line-up-front / Minto pyramid principle.</span></li>
+  <li><b>Spaced repetition for vocabulary.</b> Sharp Words uses a Leitner schedule: missed words return tomorrow, mastered ones spread out to 1, 3, 7, 16 and 35 days, so precise words become the ones you reach for. <span class="xs mut">Leitner system; Cepeda et al. 2006.</span></li>
+  <li><b>Pace and pauses.</b> About 135–165 words/min with deliberate pauses reads as calm and authoritative. Pace &amp; Pause trains both.</li>
+  <li><b>Spontaneous pressure.</b> Hot Seat gives real questions with seconds to think, plus curveballs, so clear speech holds up when you can’t prepare.</li>
+  <li><b>Transfer to real life.</b> A daily implementation-intention mission (“When X happens, I will Y”) and a real-world check-in move the skill into actual conversations. Implementation intentions roughly double follow-through. <span class="xs mut">Gollwitzer &amp; Sheeran 2006.</span></li>
+  <li><b>Tiny daily habit + streaks.</b> One round a day keeps the streak. Automaticity takes about 66 days on average, so the 66-day badge is the real goal. <span class="xs mut">Lally et al. 2010; Fogg, Tiny Habits.</span></li>
+  </ul></div>
+  <div class="card sm mut">What it measures: words/min, fillers per minute (words plus “um/uh” sounds detected from your voice), restarts, long stalls, hedges and vague words, vocabulary variety, pitch range in semitones, rising vs falling sentence endings, volume fade, framework steps and recognition clarity. All analysis runs on your device.</div>`;
+}
+
+function settings() {
+  const row = (k, l, d) => `<div class="sw"><div><b>${l}</b><div class="xs mut">${d}</div></div><button class="tg ${S.settings[k] ? 'on' : ''}" data-k="${k}"></button></div>`;
+  app.innerHTML = `<h1>Settings</h1><div class="card">
+  ${row('buzz', 'Buzz on fillers', 'Instant sound when you say um/like/you know (awareness training).')}
+  ${row('hes', 'Detect “um/uh” sounds', 'Uses your voice’s pitch to catch hesitation sounds the transcript drops.')}
+  ${row('voice', 'Voice analysis', 'Pitch, volume and pauses from the microphone.')}
+  ${row('tts', 'Read prompts aloud', 'Hot Seat questions, warm-up and model readings.')}
+  ${row('type', 'Typing mode', 'Type instead of speaking (no mic). Useful in a quiet office.')}
+  <div class="sw"><div><b>Accent / language</b><div class="xs mut">For the speech recogniser.</div></div><select id="lang">${['en-GB', 'en-US', 'en-AU', 'en-IE', 'en-IN'].map(l => `<option ${S.settings.lang === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+  <div class="card"><b>Mic test</b><p class="sm mut">Say a sentence and check it’s heard.</p><button class="btn ghost sm" id="mt">🎤 Test microphone</button><div id="mto" class="sm" style="margin-top:8px"></div></div>
+  <div class="card"><b>Your data</b><p class="sm mut">Progress is saved in this browser only.</p><div class="row wrap"><button class="btn ghost sm" id="ex">Export backup</button><label class="btn ghost sm">Import backup<input type="file" id="im" accept=".json" hidden></label><button class="btn bad sm" id="rs">Reset all</button></div></div>
+  <p class="xs mut" style="text-align:center">Speak Gym · built for Jonnie · v1</p>`;
+  document.querySelectorAll('.tg').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'type' && !SR) return toast('This browser has no speech recognition.'); S.settings[k] = !S.settings[k]; save(); settings(); });
+  $('#lang').onchange = e => { S.settings.lang = e.target.value; save(); };
+  $('#ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = `speak-gym-${dayKey()}.json`; a.click(); };
+  $('#im').onchange = async e => { try { const s = JSON.parse(await e.target.files[0].text()); if (!s.v) throw 0; localStorage.setItem(KEY, JSON.stringify(s)); S = load(); toast('Imported ✓'); go('home'); } catch (_) { toast('That file isn’t a Speak Gym backup.'); } };
+  let armed = false; $('#rs').onclick = () => { if (!armed) { armed = true; $('#rs').textContent = 'Tap again to erase everything'; return; } localStorage.removeItem(KEY); S = load(); go('home'); };
+  $('#mt').onclick = async () => {
+    const o = $('#mto'); if (!SR) { o.textContent = 'No speech recognition in this browser.'; return; }
+    o.textContent = 'Listening for 5 seconds…';
+    const ok = await Hub.ensure(); const r = new SR(); r.lang = S.settings.lang; r.interimResults = true; let txt = '';
+    r.onresult = e => { txt = Array.from(e.results).map(x => x[0].transcript).join(' '); o.innerHTML = `Heard: “${esc(txt)}”`; };
+    r.onerror = e => { o.innerHTML = `<span style="color:var(--bad)">Error: ${e.error}</span>`; };
+    r.start(); setTimeout(() => { try { r.stop(); } catch (e) {} Hub.release(); setTimeout(() => { o.innerHTML = (txt ? `✓ Heard: “${esc(txt)}”` : '✗ Nothing heard.') + (ok ? ' · voice analysis ✓' : ' · voice analysis unavailable'); }, 800); }, 5000);
+  };
+}
+
+// test hook (used by automated checks)
+window.__sg = { get S() { return S; }, E, GAMES, buildWorkout, applyResult, go };
+go('home');
+</script>
+</body>
+</html>
